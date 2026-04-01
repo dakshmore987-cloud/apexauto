@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEXAUTO | Beyond Ordinary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+        :root { --gold: #facc15; }
+        .tail-container { font-family: 'Inter', system_ui, sans-serif; }
+        .logo-font { font-family: 'Playfair Display', sans-serif; }
+        .hero-bg {
+            background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.95) 100%),
+                        radial-gradient(circle at 50% 30%, rgba(250, 204, 21, 0.15) 0%, transparent 70%);
+        }
+        .car-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .car-card:hover { transform: translateY(-12px); box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4); }
+        .nav-link { position: relative; }
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #facc15;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover:after, .nav-link.active:after { width: 100%; }
+        .filter-input { transition: all 0.3s ease; }
+        .filter-input:focus { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.3); }
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #facc15, #eab308);
+            z-index: 50;
+        }
+        .toast { animation: slideUp 0.4s ease forwards; }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .section-fade { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+        .section-fade.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="tail-container bg-zinc-950 text-white overflow-x-hidden">
+    <div id="progress-bar" class="scroll-progress w-0"></div>
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-yellow-400 rounded-xl flex items-center justify-center">
+                        <span class="text-zinc-950 text-2xl">▲</span>
+                    </div>
+                    <span class="logo-font text-3xl font-bold tracking-tighter">
+                        <span class="text-white">APEX</span><span class="text-yellow-400">AUTO</span>
+                    </span>
+                </div>
+
+                <div class="hidden md:flex items-center gap-x-10 text-sm font-medium">
+                    <a href="#home" onclick="navigateTo('home')" class="nav-link active">HOME</a>
+                    <a href="#inventory" onclick="navigateTo('inventory')" class="nav-link">INVENTORY</a>
+                    <a href="#contact" onclick="navigateTo('contact')" class="nav-link">CONTACT</a>
+                </div>
+
+                <div class="flex items-center gap-x-5">
+                    <button onclick="toggleTheme()" id="theme-toggle" class="text-2xl hover:text-yellow-400 transition-colors">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button onclick="showWishlist()" class="relative text-2xl hover:text-yellow-400 transition-colors">
+                        <i class="fas fa-heart"></i>
+                        <span id="wishlist-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="navigateTo('inventory')" 
+                            class="px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-semibold rounded-2xl flex items-center gap-x-2 text-sm uppercase tracking-widest">
+                        <i class="fas fa-car"></i> Showroom
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home" class="hero-bg min-h-screen flex items-center pt-20 relative">
+        <div class="max-w-5xl mx-auto px-8 text-center relative z-10">
+            <h1 class="text-[6.5rem] leading-none font-bold tracking-tighter logo-font mb-6">
+                BEYOND
+                <span class="block text-yellow-400 text-[7rem] -mt-4">ORDINARY</span>
+            </h1>
+            <p class="text-2xl text-zinc-300 max-w-lg mx-auto mb-12">Curated luxury and performance vehicles for those who demand excellence.</p>
+            <div class="flex flex-wrap justify-center gap-6">
+                <button onclick="navigateTo('inventory')" class="group px-12 py-6 bg-yellow-400 hover:bg-white text-zinc-950 font-semibold text-xl rounded-3xl transition-all flex items-center gap-x-4">
+                    Explore Showroom <i class="fas fa-arrow-right group-active:rotate-45 transition-transform"></i>
+                </button>
+                <button onclick="showBookViewingModal()" class="px-12 py-6 border border-white/60 hover:border-white text-white font-semibold text-xl rounded-3xl transition-all">
+                    Book a Viewing
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- APEX STANDARD -->
+    <section class="py-28 bg-zinc-950 border-t border-zinc-900 section-fade">
+        <div class="max-w-7xl mx-auto px-8">
+            <div class="text-center mb-16">
+                <span class="px-6 py-2 bg-yellow-400/10 text-yellow-400 text-sm font-medium tracking-[3px] rounded-3xl">THE APEX STANDARD</span>
+                <h2 class="text-6xl font-bold mt-4 logo-font">Excellence Redefined</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-10 group hover:border-yellow-400 transition-all">
+                    <div class="w-16 h-16 bg-yellow-400/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-trophy text-4xl text-yellow-400"></i>
+                    </div>
+                    <h3 class="text-3xl font-semibold mb-4">Unmatched Provenance</h3>
+                    <p class="text-zinc-400">Every vehicle is meticulously verified with complete service history and documentation.</p>
+                </div>
+                <div class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-10 group hover:border-yellow-400 transition-all">
+                    <div class="w-16 h-16 bg-yellow-400/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-shield-alt text-4xl text-yellow-400"></i>
+                    </div>
+                    <h3 class="text-3xl font-semibold mb-4">White-Glove Service</h3>
+                    <p class="text-zinc-400">Enclosed delivery, virtual tours, and dedicated concierge support.</p>
+                </div>
+                <div class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-10 group hover:border-yellow-400 transition-all">
+                    <div class="w-16 h-16 bg-yellow-400/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-star text-4xl text-yellow-400"></i>
+                    </div>
+                    <h3 class="text-3xl font-semibold mb-4">Exclusive Access</h3>
+                    <p class="text-zinc-400">Off-market allocations and rare limited-edition vehicles.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED COLLECTION -->
+    <section class="py-20 bg-black section-fade">
+        <div class="max-w-7xl mx-auto px-8">
+            <div class="flex items-end justify-between mb-12">
+                <div>
+                    <span class="text-yellow-400 text-4xl">✦</span>
+                    <h2 class="text-5xl font-bold logo-font inline ml-3">Featured Collection</h2>
+                </div>
+                <a onclick="navigateTo('inventory')" class="text-yellow-400 hover:text-yellow-300 flex items-center gap-2 cursor-pointer">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="inventory" class="py-24 bg-zinc-950 border-t border-b border-zinc-900 section-fade">
+        <div class="max-w-7xl mx-auto px-8">
+            <div class="flex flex-col lg:flex-row gap-12">
+                <div class="lg:w-80 bg-zinc-900 rounded-3xl p-8 h-fit sticky top-24">
+                    <h3 class="text-2xl font-semibold mb-6 flex items-center gap-3">
+                        <i class="fas fa-sliders-h text-yellow-400"></i> Filters
+                    </h3>
+                    <form id="filter-form" onsubmit="applyFilters(event)" class="space-y-6">
+                        <input id="search-input" type="text" placeholder="Search make or model..." 
+                               class="filter-input w-full bg-zinc-800 border border-zinc-700 focus:border-yellow-400 rounded-2xl px-6 py-5">
+                        
+                        <select id="condition-filter" class="filter-input w-full bg-zinc-800 border border-zinc-700 focus:border-yellow-400 rounded-2xl px-6 py-5">
+                            <option value="">Any Condition</option>
+                            <option value="NEW">New</option>
+                            <option value="USED">Used</option>
+                        </select>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <input id="min-price" type="number" placeholder="Min Price" class="filter-input w-full bg-zinc-800 border border-zinc-700 focus:border-yellow-400 rounded-2xl px-6 py-5">
+                            <input id="max-price" type="number" placeholder="Max Price" class="filter-input w-full bg-zinc-800 border border-zinc-700 focus:border-yellow-400 rounded-2xl px-6 py-5">
+                        </div>
+
+                        <select id="sort-select" onchange="applyFilters()" class="filter-input w-full bg-zinc-800 border border-zinc-700 focus:border-yellow-400 rounded-2xl px-6 py-5">
+                            <option value="default">Sort By</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="year-new">Year: Newest First</option>
+                        </select>
+
+                        <button type="submit" class="w-full py-6 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold rounded-3xl">
+                            APPLY FILTERS
+                        </button>
+                    </form>
+                </div>
+
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-10">
+                        <h2 class="text-5xl font-bold logo-font">Showroom</h2>
+                        <div class="flex items-center gap-4">
+                            <button onclick="showCompareModal()" class="flex items-center gap-2 px-6 py-3 border border-yellow-400 rounded-2xl hover:bg-yellow-400 hover:text-zinc-950 transition-all">
+                                <i class="fas fa-balance-scale"></i> Compare (<span id="compare-count">0</span>)
+                            </button>
+                            <p id="results-count" class="text-zinc-400">Showing all vehicles</p>
+                        </div>
+                    </div>
+                    <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="py-28 bg-black section-fade">
+        <div class="max-w-7xl mx-auto px-8">
+            <h2 class="text-5xl font-bold logo-font text-center mb-16">What Our Clients Say</h2>
+            <div id="testimonial-slider" class="relative overflow-hidden">
+                <div id="testimonial-track" class="flex transition-transform duration-700"></div>
+            </div>
+            <div class="flex justify-center gap-4 mt-10">
+                <button onclick="prevTestimonial()" class="w-12 h-12 rounded-full border border-zinc-700 hover:border-yellow-400 flex items-center justify-center"><i class="fas fa-chevron-left"></i></button>
+                <button onclick="nextTestimonial()" class="w-12 h-12 rounded-full border border-zinc-700 hover:border-yellow-400 flex items-center justify-center"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="py-28 bg-zinc-950 section-fade">
+        <div class="max-w-7xl mx-auto px-8 text-center">
+            <h2 class="text-6xl font-bold logo-font mb-6">Contact Us</h2>
+            <p class="text-2xl text-zinc-300">Our specialists are ready to assist you with your dream car.</p>
+            <div class="mt-12 text-3xl font-medium">concierge@apexauto.luxury • 1 (800) 555-APEX</div>
+        </div>
+    </section>
+
+    <footer class="bg-black py-12 text-center text-xs text-zinc-500">
+        © 2026 Apex Auto Ltd. • University Project
+    </footer>
+
+    <!-- BOOK VIEWING MODAL -->
+    <div id="book-viewing-modal" class="fixed inset-0 bg-black/90 hidden flex items-center justify-center z-[9999]">
+        <div class="bg-zinc-900 rounded-3xl p-10 max-w-lg w-full mx-4">
+            <h2 class="text-3xl font-bold mb-8">Book a Private Viewing</h2>
+            <form id="booking-form" onsubmit="submitBooking(event)" class="space-y-6">
+                <input type="text" id="booking-name" required placeholder="Full Name" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-5">
+                <input type="email" id="booking-email" required placeholder="Email Address" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-5">
+                <input type="tel" id="booking-phone" placeholder="Phone Number" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-5">
+                <select id="booking-car" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-5">
+                    <option value="">Select a Vehicle</option>
+                </select>
+                <textarea id="booking-message" rows="4" placeholder="Preferred date and time..." class="w-full bg-zinc-800 border border-zinc-700 rounded-3xl px-6 py-5"></textarea>
+                <button type="submit" class="w-full py-7 bg-yellow-400 text-zinc-950 font-bold rounded-3xl">CONFIRM BOOKING</button>
+            </form>
+            <button onclick="closeBookViewingModal()" class="mt-4 w-full py-4 text-zinc-400 hover:text-white">Cancel</button>
+        </div>
+    </div>
+
+    <!-- COMPARE MODAL -->
+    <div id="compare-modal" class="fixed inset-0 bg-black/90 hidden flex items-center justify-center z-[9999]">
+        <div class="bg-zinc-900 rounded-3xl p-8 max-w-6xl w-full mx-4 max-h-[90vh] overflow-auto">
+            <div class="flex justify-between mb-8">
+                <h2 class="text-3xl font-bold">Car Comparison</h2>
+                <button onclick="closeCompareModal()" class="text-4xl hover:text-yellow-400">×</button>
+            </div>
+            <div id="compare-content" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </div>
+    </div>
+
+    <script>
+        let cars = [
+            { id: 1, year: 2024, make: "Toyota", model: "Camry", price: 28995, condition: "NEW", transmission: "Automatic", mileage: "N/A", image: "https://images.hgmsites.net/lrg/2024-toyota-camry-se-auto-natl-angular-front-exterior-view_100911460_l.webp", tag: "NEW" },
+            { id: 2, year: 2024, make: "BMW", model: "3 Series", price: 44995, condition: "NEW", transmission: "Automatic", mileage: "N/A", image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800", tag: "NEW" },
+            { id: 3, year: 2023, make: "Ford", model: "Mustang", price: 32500, condition: "USED", transmission: "Manual", mileage: "8,200 mi", image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=800", tag: "USED" },
+            { id: 4, year: 2024, make: "Tesla", model: "Model 3", price: 42990, condition: "NEW", transmission: "Automatic", mileage: "N/A", image: "https://digitalassets.tesla.com/tesla-contents/image/upload/h_1800,q_auto:best,f_auto/Model-3-Performance-Hero-Desktop-LHD", tag: "NEW" },
+            { id: 5, year: 2024, make: "Chevrolet", model: "Tahoe", price: 56995, condition: "NEW", transmission: "Automatic", mileage: "N/A", image: "https://content.homenetiol.com/2000292/2202322/0x0/beaaa17a59754d5a8464c1e51bfaa5a7.jpg", tag: "NEW" },
+            { id: 6, year: 2023, make: "Mercedes-Benz", model: "E-Class", price: 67800, condition: "USED", transmission: "Automatic", mileage: "12,000 mi", image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=800", tag: "USED" },
+            { id: 7, year: 2023, make: "Porsche", model: "Panamera", price: 115000, condition: "USED", transmission: "Automatic", mileage: "5,000 mi", image: "https://www.porsche.com/international/models/panamera/panamera-models/panamera/2023/panamera/hero-desktop.jpg", tag: "USED" },
+            { id: 8, year: 2024, make: "Porsche", model: "911 Carrera", price: 135500, condition: "NEW", transmission: "PDK", mileage: "N/A", image: "https://www.porsche.com/usa/models/911/carrera-models/911-carrera/_jcr_content/par/pageteaserbox_c_1437484235_c/TeaserTileImage/teaserTileImage.img.1920x1080.medium.jpg", tag: "NEW" },
+            { id: 9, year: 2024, make: "Ferrari", model: "Roma", price: 245000, condition: "NEW", transmission: "Automatic", mileage: "N/A", image: "https://www.ferrari.com/sites/default/files/styles/car_slider_full/public/2023-03/ferrari-roma-2023-1.jpg", tag: "NEW" },
+            { id: 10, year: 2024, make: "Lamborghini", model: "Huracán", price: 249000, condition: "NEW", transmission: "Automatic", mileage: "N/A", image: "https://www.lamborghini.com/sites/it-en/files/DAM/lamborghini/models/huracan/huracan-evo-spyder/2023/model/refresh/model_hero.jpg", tag: "NEW" },
+            { id: 11, year: 2024, make: "Bentley", model: "Continental GT", price: 245000, condition: "NEW", transmission: "Automatic", mileage: "N/A", image: "https://www.bentleymotors.com/content/dam/bentley/master/new-continental-gt/2024/hero/continental-gt-speed-hero-desktop.jpg/_jcr_content/renditions/cq5dam.web.1920.1080.jpeg", tag: "NEW" },
+            { id: 12, year: 2024, make: "Aston Martin", model: "DB12", price: 248000, condition: "NEW", transmission: "Automatic", mileage: "N/A", image: "https://www.astonmartin.com/-/media/images/models/db12/db12-coupe/hero/db12-coupe-hero-desktop.jpg", tag: "NEW" }
+        ];
+
+        let wishlist = JSON.parse(localStorage.getItem('apexWishlist')) || [];
+        let compareList = [];
+        let currentTheme = localStorage.getItem('theme') || 'dark';
+        let currentTestimonial = 0;
+
+        const testimonials = [
+            { name: "Rahul Sharma", role: "CEO, TechVision", text: "The team at APEXAUTO delivered my Ferrari Roma with white-glove service. Exceptional experience.", img: "https://i.pravatar.cc/150?img=68" },
+            { name: "Priya Malhotra", role: "Entrepreneur", text: "Found my dream Porsche 911 through their exclusive network. Truly luxury service.", img: "https://i.pravatar.cc/150?img=47" },
+            { name: "Arjun Kapoor", role: "Collector", text: "Best place for rare vehicles. Their attention to detail is unmatched.", img: "https://i.pravatar.cc/150?img=12" }
+        ];
+
+        function createCarCard(car) {
+            const isWishlisted = wishlist.includes(car.id);
+            const card = document.createElement('div');
+            card.className = `car-card bg-zinc-900 rounded-3xl overflow-hidden cursor-pointer group relative`;
+            card.innerHTML = `
+                <div class="relative">
+                    <img src="${car.image}" alt="${car.year} ${car.make} ${car.model}" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                    ${car.tag === 'NEW' ? 
+                        `<div class="absolute top-6 right-6 bg-emerald-500 text-white text-xs font-bold px-5 py-1 rounded-3xl">NEW</div>` : 
+                        `<div class="absolute top-6 right-6 bg-zinc-700 text-white text-xs font-bold px-5 py-1 rounded-3xl">USED</div>`}
+                    <button onclick="event.stopImmediatePropagation(); toggleWishlist(${car.id});" class="absolute top-6 left-6 text-2xl ${isWishlisted ? 'text-red-500' : 'text-white/70 hover:text-red-500'} transition-colors">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+                <div class="p-8">
+                    <div class="flex justify-between items-baseline">
+                        <div>
+                            <div class="text-3xl font-semibold">${car.year} ${car.make}</div>
+                            <div class="text-3xl font-semibold text-yellow-400">${car.model}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-4xl font-medium">$${car.price.toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-sm text-zinc-400 mt-10">
+                        <div><i class="fas fa-tachometer-alt"></i> ${car.mileage}</div>
+                        <div><i class="fas fa-cog"></i> ${car.transmission}</div>
+                    </div>
+                    <div class="mt-8 flex gap-3">
+                        <button onclick="event.stopImmediatePropagation(); showCarDetail(${car.id});" class="flex-1 py-4 border border-white/30 hover:border-yellow-400 rounded-2xl text-sm font-medium hover:bg-white/10 transition-all">View Details</button>
+                        <button onclick="event.stopImmediatePropagation(); toggleCompare(${car.id});" class="flex-1 py-4 border border-white/30 hover:border-yellow-400 rounded-2xl text-sm font-medium hover:bg-white/10 transition-all">Compare</button>
+                    </div>
+                </div>
+            `;
+            card.onclick = () => showCarDetail(car.id);
+            return card;
+        }
+
+        function renderFeatured() {
+            const container = document.getElementById('featured-grid');
+            container.innerHTML = '';
+            cars.slice(0, 3).forEach(car => container.appendChild(createCarCard(car)));
+        }
+
+        function renderInventory(filteredCars) {
+            const container = document.getElementById('inventory-grid');
+            container.innerHTML = '';
+            if (filteredCars.length === 0) {
+                container.innerHTML = `<div class="col-span-2 text-center py-20 text-2xl text-zinc-400">No vehicles found.</div>`;
+                return;
+            }
+            filteredCars.forEach(car => container.appendChild(createCarCard(car)));
+            document.getElementById('results-count').textContent = `Showing ${filteredCars.length} of ${cars.length} vehicles`;
+        }
+
+        function applyFilters(e) {
+            if (e) e.preventDefault();
+            const search = document.getElementById('search-input').value.toLowerCase().trim();
+            const condition = document.getElementById('condition-filter').value;
+            const minP = parseInt(document.getElementById('min-price').value) || 0;
+            const maxP = parseInt(document.getElementById('max-price').value) || Infinity;
+            const sort = document.getElementById('sort-select').value;
+
+            let filtered = cars.filter(car => {
+                const matchSearch = !search || `${car.make} ${car.model}`.toLowerCase().includes(search);
+                const matchCondition = !condition || car.condition === condition;
+                const matchPrice = car.price >= minP && car.price <= maxP;
+                return matchSearch && matchCondition && matchPrice;
+            });
+
+            if (sort === 'price-low') filtered.sort((a,b) => a.price - b.price);
+            if (sort === 'price-high') filtered.sort((a,b) => b.price - a.price);
+            if (sort === 'year-new') filtered.sort((a,b) => b.year - a.year);
+
+            renderInventory(filtered);
+        }
+
+        function toggleWishlist(id) {
+            if (wishlist.includes(id)) wishlist = wishlist.filter(i => i !== id);
+            else wishlist.push(id);
+            localStorage.setItem('apexWishlist', JSON.stringify(wishlist));
+            updateWishlistCount();
+            renderInventory(cars);
+            showToast(wishlist.includes(id) ? "Added to Wishlist ❤️" : "Removed from Wishlist");
+        }
+
+        function updateWishlistCount() {
+            document.getElementById('wishlist-count').textContent = wishlist.length;
+        }
+
+        function toggleCompare(id) {
+            if (compareList.includes(id)) compareList = compareList.filter(i => i !== id);
+            else if (compareList.length < 3) compareList.push(id);
+            else return showToast("Maximum 3 cars for comparison");
+            document.getElementById('compare-count').textContent = compareList.length;
+            showToast(`Comparison list updated (${compareList.length}/3)`);
+        }
+
+        function showCompareModal() {
+            if (compareList.length === 0) return showToast("Please select cars to compare");
+            const modal = document.getElementById('compare-modal');
+            const content = document.getElementById('compare-content');
+            content.innerHTML = '';
+            compareList.forEach(id => {
+                const car = cars.find(c => c.id === id);
+                if (car) {
+                    const div = document.createElement('div');
+                    div.className = "bg-zinc-800 rounded-3xl p-6";
+                    div.innerHTML = `
+                        <img src="${car.image}" class="w-full h-48 object-cover rounded-2xl mb-6" loading="lazy">
+                        <h3 class="text-2xl font-bold">${car.year} ${car.make} ${car.model}</h3>
+                        <p class="text-3xl text-yellow-400 mt-2">$${car.price.toLocaleString()}</p>
+                        <div class="mt-6 space-y-3 text-sm">
+                            <div><strong>Condition:</strong> ${car.condition}</div>
+                            <div><strong>Transmission:</strong> ${car.transmission}</div>
+                            <div><strong>Mileage:</strong> ${car.mileage}</div>
+                        </div>
+                    `;
+                    content.appendChild(div);
+                }
+            });
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCompareModal() {
+            const modal = document.getElementById('compare-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showCarDetail(id) {
+            const car = cars.find(c => c.id === id);
+            if (!car) return;
+            alert(`Viewing: ${car.year} ${car.make} ${car.model}\nPrice: $${car.price.toLocaleString()}\nCondition: ${car.condition}`);
+        }
+
+        function showBookViewingModal() {
+            const modal = document.getElementById('book-viewing-modal');
+            const select = document.getElementById('booking-car');
+            select.innerHTML = '<option value="">Select a Vehicle</option>';
+            cars.forEach(car => {
+                const opt = document.createElement('option');
+                opt.value = car.id;
+                opt.textContent = `${car.year} ${car.make} ${car.model}`;
+                select.appendChild(opt);
+            });
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBookViewingModal() {
+            document.getElementById('book-viewing-modal').classList.add('hidden');
+            document.getElementById('book-viewing-modal').classList.remove('flex');
+        }
+
+        function submitBooking(e) {
+            e.preventDefault();
+            showToast("Booking request received! Our team will contact you soon.");
+            closeBookViewingModal();
+            document.getElementById('booking-form').reset();
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-8 right-8 bg-zinc-800 border-l-4 border-yellow-400 text-white px-8 py-4 rounded-2xl shadow-2xl toast flex items-center gap-3 z-[99999]`;
+            toast.innerHTML = `<i class="fas fa-check-circle text-yellow-400 text-xl"></i><span>${msg}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function renderTestimonials() {
+            const track = document.getElementById('testimonial-track');
+            track.innerHTML = '';
+            testimonials.forEach(t => {
+                const div = document.createElement('div');
+                div.className = "min-w-full px-8";
+                div.innerHTML = `
+                    <div class="bg-zinc-900 rounded-3xl p-10 text-center">
+                        <img src="${t.img}" class="w-20 h-20 rounded-full mx-auto mb-6 border-4 border-yellow-400/30" loading="lazy">
+                        <p class="text-lg italic text-zinc-300">"${t.text}"</p>
+                        <div class="mt-8">
+                            <p class="font-semibold">${t.name}</p>
+                            <p class="text-sm text-zinc-500">${t.role}</p>
+                        </div>
+                    </div>
+                `;
+                track.appendChild(div);
+            });
+        }
+
+        function nextTestimonial() {
+            currentTestimonial = (currentTestimonial + 1) % testimonials.length;
+            document.getElementById('testimonial-track').style.transform = `translateX(-${currentTestimonial * 100}%)`;
+        }
+
+        function prevTestimonial() {
+            currentTestimonial = (currentTestimonial - 1 + testimonials.length) % testimonials.length;
+            document.getElementById('testimonial-track').style.transform = `translateX(-${currentTestimonial * 100}%)`;
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.classList.toggle('dark', currentTheme === 'dark');
+            localStorage.setItem('theme', currentTheme);
+            document.getElementById('theme-toggle').innerHTML = currentTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+
+        function navigateTo(section) {
+            if (section === 'home') window.scrollTo({top: 0, behavior: 'smooth'});
+            else document.getElementById(section).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function setupProgressBar() {
+            window.addEventListener('scroll', () => {
+                const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                document.getElementById("progress-bar").style.width = scrolled + "%";
+            });
+        }
+
+        function init() {
+            renderFeatured();
+            renderInventory(cars);
+            renderTestimonials();
+            setupProgressBar();
+            updateWishlistCount();
+            document.getElementById('compare-count').textContent = compareList.length;
+
+            setInterval(nextTestimonial, 6000);
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, { threshold: 0.15 });
+            document.querySelectorAll('.section-fade').forEach(sec => observer.observe(sec));
+
+            console.log('%cAPEXAUTO University Project - All Images Fixed & Optimized!', 'color:#facc15; font-size:16px; font-weight:bold');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
